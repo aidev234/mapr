@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mapr</title>
+    <link rel="preconnect" href="https://cesium.com" />
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/cesium@1.117/Build/Cesium/Widgets/widgets.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <div class="panel-backdrop" id="panel-backdrop" hidden></div>
+      <aside class="panel" id="control-panel" aria-label="Map controls">
+        <div class="panel-mobile-bar">
+          <button id="panel-close" class="ghost-button" type="button" aria-label="Close controls">Close</button>
+        </div>
+        <div class="brand">
+          <p class="eyebrow">Local Geo Visualizer</p>
+          <h1>Mapr</h1>
+          <p class="lede">Live flight, satellite, vessel, weather, and incident layers with viewport-scoped loading.</p>
+          <div class="brand-meta">
+            <span id="render-mode" class="chip chip--neutral">Checking</span>
+            <span id="scope-mode" class="chip chip--neutral">Viewport</span>
+            <span id="clock" class="chip">UTC</span>
+          </div>
+          <p class="fine-print panel-note" id="render-note">Starting in compatibility mode to avoid DRI and WebGL issues.</p>
+        </div>
+
+        <section class="control-group">
+          <div class="section-head">
+            <h2>Layers</h2>
+          </div>
+          <p class="fine-print panel-note">Core layers stay here. Lower-frequency tuning is tucked into Filters.</p>
+
+          <p class="control-cluster-label">Tracking</p>
+          <label class="toggle-card">
+            <input id="flights-toggle" type="checkbox" />
+            <span>
+              <strong>Flights</strong>
+              <small>OpenSky live aircraft positions</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="satellites-toggle" type="checkbox" />
+            <span>
+              <strong>Satellites</strong>
+              <small>CelesTrak active objects and trails</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="maritime-toggle" type="checkbox" />
+            <span>
+              <strong>Maritime</strong>
+              <small>Configured AIS, with Digitraffic fallback</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="traffic-toggle" type="checkbox" />
+            <span>
+              <strong>Road Traffic</strong>
+              <small>Closures, incidents, and roadworks</small>
+            </span>
+          </label>
+
+          <p class="control-cluster-label">Weather And Hazards</p>
+          <label class="toggle-card">
+            <input id="metar-toggle" type="checkbox" />
+            <span>
+              <strong>METAR</strong>
+              <small>Airport observations and flight categories</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="taf-toggle" type="checkbox" />
+            <span>
+              <strong>TAF</strong>
+              <small>Terminal aerodrome forecasts</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="sigmet-toggle" type="checkbox" />
+            <span>
+              <strong>SIGMET</strong>
+              <small>En route weather hazard polygons</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="gairmet-toggle" type="checkbox" />
+            <span>
+              <strong>G-AIRMET</strong>
+              <small>Graphical IFR, icing, and turbulence hazards</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="pirep-toggle" type="checkbox" />
+            <span>
+              <strong>PIREP</strong>
+              <small>Recent pilot-reported conditions</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="notam-toggle" type="checkbox" />
+            <span>
+              <strong>NOTAM Areas</strong>
+              <small>FAA restriction and hazard areas</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="noaa-radar-toggle" type="checkbox" />
+            <span>
+              <strong>NOAA Radar</strong>
+              <small>Live base reflectivity imagery</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="surface-observations-toggle" type="checkbox" />
+            <span>
+              <strong>Surface Observations</strong>
+              <small>Temperature, wind, pressure, visibility</small>
+            </span>
+          </label>
+
+          <p class="control-cluster-label">Events And Alerts</p>
+          <label class="toggle-card">
+            <input id="earthquakes-toggle" type="checkbox" checked />
+            <span>
+              <strong>Earthquakes</strong>
+              <small>USGS seismic events</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="events-toggle" type="checkbox" checked />
+            <span>
+              <strong>Natural Events</strong>
+              <small>EONET incidents and wildfire hotspots</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="air-quality-toggle" type="checkbox" />
+            <span>
+              <strong>Air Quality</strong>
+              <small>AirNow AQI monitors</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="nws-alerts-toggle" type="checkbox" checked />
+            <span>
+              <strong>NWS Alerts</strong>
+              <small>NOAA active hazard polygons</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="water-services-toggle" type="checkbox" />
+            <span>
+              <strong>USGS Water</strong>
+              <small>Stream gauges and river levels</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="marine-observations-toggle" type="checkbox" />
+            <span>
+              <strong>Marine Stations</strong>
+              <small>NOAA buoys, water levels, and currents</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="hurricanes-toggle" type="checkbox" checked />
+            <span>
+              <strong>Hurricane Tracks</strong>
+              <small>NHC active storm tracks</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="global-cap-toggle" type="checkbox" />
+            <span>
+              <strong>Global CAP</strong>
+              <small>Selected official CAP alert feeds</small>
+            </span>
+          </label>
+          <label class="toggle-card">
+            <input id="gdelt-toggle" type="checkbox" checked />
+            <span>
+              <strong>GDELT</strong>
+              <small>Curated high-signal incident search</small>
+            </span>
+          </label>
+        </section>
+
+        <section class="control-group" data-default-collapsed="true">
+          <div class="section-head">
+            <h2>Filters</h2>
+            <span class="chip" id="sat-count">0</span>
+          </div>
+          <p class="fine-print panel-note">Advanced feed tuning. Most sessions should not need changes here.</p>
+
+          <p class="control-cluster-label">Satellite Filters</p>
+          <label class="field">
+            <span>Catalog group</span>
+            <select id="satellite-group">
+              <option value="active" selected>All Active</option>
+              <option value="stations">Stations</option>
+              <option value="starlink">Starlink</option>
+              <option value="weather">Weather</option>
+              <option value="gps-ops">GPS Ops</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-head">
+              <span>Visible satellites</span>
+              <output id="satellite-limit-output" class="field-value" for="satellite-limit">60</output>
+            </span>
+            <input id="satellite-limit" type="range" min="10" max="120" step="5" value="60" />
+          </label>
+          <label class="toggle-card">
+            <input id="military-filter" type="checkbox" />
+            <span>
+              <strong>Military Only</strong>
+              <small>Apply callsign and name heuristics</small>
+            </span>
+          </label>
+
+          <p class="control-cluster-label">Incident Filters</p>
+          <div class="section-head section-head--subtle">
+            <h3>Geospatial Feeds</h3>
+            <span class="chip" id="event-count">0</span>
+          </div>
+          <label class="field">
+            <span>Earthquake feed window</span>
+            <select id="earthquake-period">
+              <option value="hour">Past hour</option>
+              <option value="day" selected>Past day</option>
+              <option value="week">Past week</option>
+              <option value="month">Past month</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Minimum earthquake magnitude</span>
+            <select id="earthquake-minimum">
+              <option value="all">All magnitudes</option>
+              <option value="1.0">M1.0+</option>
+              <option value="2.5" selected>M2.5+</option>
+              <option value="4.5">M4.5+</option>
+              <option value="significant">Significant only</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Natural event lookback</span>
+            <select id="event-days">
+              <option value="3">3 days</option>
+              <option value="7">7 days</option>
+              <option value="14" selected>14 days</option>
+              <option value="30">30 days</option>
+            </select>
+          </label>
+          <div class="pill-grid" id="event-category-filters">
+            <label class="pill-toggle">
+              <input id="event-filter-wildfires" type="checkbox" checked />
+              <span>Fires</span>
+            </label>
+            <label class="pill-toggle">
+              <input id="event-filter-storms" type="checkbox" checked />
+              <span>Storms</span>
+            </label>
+            <label class="pill-toggle">
+              <input id="event-filter-volcanoes" type="checkbox" checked />
+              <span>Volcanoes</span>
+            </label>
+          </div>
+          <label class="field">
+            <span>GDELT extra filter</span>
+            <input
+              id="gdelt-query"
+              type="text"
+              value=""
+              placeholder="Optional: &quot;mass shooting&quot; or &quot;missile strike&quot;"
+              spellcheck="false"
+            />
+          </label>
+          <label class="toggle-card">
+            <input id="emodnet-toggle" type="checkbox" />
+            <span>
+              <strong>EMODnet Density</strong>
+              <small>Annual all-vessel route density raster</small>
+            </span>
+          </label>
+          <p class="fine-print panel-note">Air quality needs `AIRNOW_API_KEY`. Use tighter scopes for water gauges, radar, and dense incident layers.</p>
+        </section>
+
+        <section class="control-group">
+          <div class="section-head">
+            <h2>Search &amp; View</h2>
+            <span class="chip" id="search-scope-chip">Viewport</span>
+          </div>
+          <div class="field">
+            <span>Preset scope</span>
+            <div class="region-toggle" id="region-toggle" role="group" aria-label="Preset region scopes">
+              <button class="region-toggle__button is-active" type="button" data-region="viewport">Viewport</button>
+              <button class="region-toggle__button" type="button" data-region="na">NA</button>
+              <button class="region-toggle__button" type="button" data-region="latam">LATAM</button>
+              <button class="region-toggle__button" type="button" data-region="emea">EMEA</button>
+              <button class="region-toggle__button" type="button" data-region="apac">APAC</button>
+              <button class="region-toggle__button" type="button" data-region="oceania">Oceania</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>Find place or keyword</span>
+            <input
+              id="location-search"
+              type="text"
+              placeholder="City, airport, callsign, vessel, incident"
+              spellcheck="false"
+            />
+          </label>
+          <div class="button-row">
+            <button id="location-search-button" class="ghost-button ghost-button--accent" type="button">Find</button>
+            <button id="location-search-clear" class="ghost-button" type="button">Clear Scope</button>
+          </div>
+          <p class="fine-print" id="location-search-status">
+            Search a place to scope the map, or search loaded aircraft, vessels, and incidents by keyword.
+          </p>
+          <div class="section-head section-head--subtle">
+            <h3>Map Controls</h3>
+            <span class="chip chip--neutral" id="bbox-chip">Camera bounds</span>
+          </div>
+          <div class="button-row">
+            <button id="reset-view" class="ghost-button" type="button">Reset View</button>
+            <button id="refresh-now" class="ghost-button ghost-button--accent" type="button">Refresh Now</button>
+          </div>
+        </section>
+
+        <section class="control-group status-panel" data-default-collapsed="true">
+          <div class="section-head">
+            <h2>System</h2>
+            <span class="chip" id="refresh-chip">Idle</span>
+          </div>
+          <label class="field">
+            <span>Map style</span>
+            <select id="map-style">
+              <option value="dark" selected>Dark</option>
+              <option value="light">Light</option>
+              <option value="satellite">Satellite</option>
+              <option value="black-marble">NASA Black Marble</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Graphics profile</span>
+            <select id="quality-profile">
+              <option value="performance">Performance</option>
+              <option value="balanced">Balanced</option>
+              <option value="detail">Detail</option>
+            </select>
+          </label>
+          <p class="fine-print panel-note">Performance is usually the right default on this machine. Higher detail mostly changes labels and orbital styling.</p>
+          <div class="section-head section-head--subtle">
+            <h3>Status</h3>
+          </div>
+          <div id="status-list" class="status-list"></div>
+        </section>
+      </aside>
+
+      <main class="viewport">
+        <div id="map"></div>
+        <div id="fallback-map" class="fallback-map hidden" aria-hidden="true"></div>
+        <div id="map-warning" class="map-warning hidden"></div>
+        <section id="incident-dialog" class="incident-dialog hidden" aria-live="polite" aria-label="Incident details">
+          <header id="incident-dialog-handle" class="incident-dialog__handle">
+            <span class="incident-dialog__handle-label">Incident details</span>
+            <button id="incident-dialog-close" class="incident-dialog__close" type="button" aria-label="Close incident details">Close</button>
+          </header>
+          <div id="incident-dialog-content" class="incident-dialog__content"></div>
+        </section>
+        <button id="panel-open" class="panel-fab" type="button" aria-expanded="false" aria-controls="control-panel">
+          Controls
+        </button>
+        <aside class="incident-feed" id="incident-feed">
+          <div class="incident-feed__header">
+            <div>
+              <p class="incident-feed__eyebrow">Live Feed</p>
+              <h2>Incidents</h2>
+            </div>
+            <div class="incident-feed__header-actions">
+              <button
+                id="incident-cluster-help-toggle"
+                class="incident-feed__help hidden"
+                type="button"
+                aria-expanded="false"
+                aria-controls="incident-cluster-help"
+                aria-label="Explain clustered incidents"
+              >
+                ?
+              </button>
+              <button id="incident-feed-toggle" class="incident-feed__toggle" type="button" aria-expanded="true">
+                Collapse
+              </button>
+            </div>
+          </div>
+          <p class="incident-feed__subhead">
+            Incident titles, tags, timestamps, and source material from active map layers.
+          </p>
+          <div id="incident-cluster-help" class="incident-feed__help-popover hidden" role="note">
+            Clusters fuse nearby signals that appear to describe the same event.
+            Matching uses incident family, location overlap, timing, shared hazard terms, and source diversity.
+            Treat this as a correlation aid, not a definitive truth layer.
+          </div>
+          <div class="incident-feed__tabs" role="tablist" aria-label="Incident views">
+            <button
+              id="incident-tab-signals"
+              class="incident-feed__tab is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-feed-mode="signals"
+            >
+              Signals
+            </button>
+            <button
+              id="incident-tab-clusters"
+              class="incident-feed__tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-feed-mode="clusters"
+            >
+              Clusters
+            </button>
+          </div>
+          <div class="incident-feed__meta">
+            <span class="chip" id="incident-feed-count">0 items</span>
+          </div>
+          <div id="incident-feed-empty" class="incident-feed__empty">
+            No active incidents in the current view.
+          </div>
+          <div id="incident-feed-list" class="incident-feed__list"></div>
+        </aside>
+        <div class="overlay">
+          <div class="metric-card">
+            <span>Flights</span>
+            <strong id="flight-metric">0</strong>
+          </div>
+          <div class="metric-card">
+            <span>Satellites</span>
+            <strong id="sat-metric">0</strong>
+          </div>
+          <div class="metric-card">
+            <span>Vessels</span>
+            <strong id="ship-metric">0</strong>
+          </div>
+          <div class="metric-card">
+            <span>Incidents</span>
+            <strong id="event-metric">0</strong>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/cesium@1.117/Build/Cesium/Cesium.js"></script>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://unpkg.com/satellite.js@5.0.0/dist/satellite.min.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
